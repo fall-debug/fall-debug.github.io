@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ROCKYLAB — Roblox Script Hub</title>
+  <style>
+    :root {
+      --bg: #05070b;
+      --surface: rgba(14, 20, 31, 0.82);
+      --surface-strong: #0d131f;
+      --border: rgba(120, 160, 220, 0.18);
+      --text: #f3f7ff;
+      --muted: #8fa0b8;
+      --neon: #00ff9d;
+      --cyan: #00d4ff;
+      --purple: #9b5cff;
+      --glow: 0 0 32px rgba(0, 255, 157, 0.18);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    .bg-grid {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background-image:
+        linear-gradient(to right, rgba(255,255,255,0.035) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255,255,255,0.035) 1px, transparent 1px);
+      background-size: 42px 42px;
+      mask-image: radial-gradient(circle at 50% 20%, black 15%, transparent 78%);
+    }
+    .orb {
+      position: fixed;
+      border-radius: 999px;
+      filter: blur(110px);
+      z-index: -1;
+      pointer-events: none;
+    }
+    .orb-1 {
+      width: 360px; height: 360px;
+      top: -90px; left: -80px;
+      background: rgba(0, 255, 157, 0.22);
+    }
+    .orb-2 {
+      width: 420px; height: 420px;
+      top: 18%; right: -120px;
+      background: rgba(155, 92, 255, 0.22);
+    }
+
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(14px);
+      background: rgba(5, 7, 11, 0.78);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      font-size: 1.05rem;
+    }
+    .brand-dot {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      background: var(--neon);
+      box-shadow: 0 0 14px var(--neon);
+    }
+    .nav-links {
+      display: flex;
+      gap: 18px;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+    .nav-links a {
+      color: inherit;
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--neon); }
+
+    .hero {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 72px 20px 44px;
+      text-align: center;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      color: var(--neon);
+      background: rgba(0, 255, 157, 0.09);
+      border: 1px solid rgba(0, 255, 157, 0.28);
+      margin-bottom: 20px;
+    }
+    .hero h1 {
+      font-size: clamp(2.4rem, 7vw, 4.4rem);
+      line-height: 1.04;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin-bottom: 16px;
+    }
+    .grad-text {
+      background: linear-gradient(90deg, var(--neon), var(--cyan), var(--purple));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .hero p {
+      max-width: 640px;
+      margin: 0 auto 28px;
+      color: var(--muted);
+      font-size: 1.02rem;
+      line-height: 1.6;
+    }
+    .hero-cta {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 40px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 22px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      text-decoration: none;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary {
+      background: var(--neon);
+      color: #04120b;
+      box-shadow: 0 0 24px rgba(0, 255, 157, 0.28);
+    }
+    .btn-primary:hover { box-shadow: 0 0 36px rgba(0, 255, 157, 0.45); }
+    .btn-ghost {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--border);
+    }
+    .btn-ghost:hover { border-color: var(--cyan); }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      max-width: 780px;
+      margin: 0 auto;
+    }
+    .stat {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      backdrop-filter: blur(12px);
+    }
+    .stat strong {
+      display: block;
+      font-size: 1.45rem;
+      color: var(--text);
+    }
+    .stat span {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    main {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 20px 20px 80px;
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+    }
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .tab {
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 9px 15px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .tab.active, .tab:hover {
+      color: #04120b;
+      background: var(--neon);
+      border-color: var(--neon);
+    }
+    .search {
+      flex: 1;
+      min-width: 240px;
+      max-width: 360px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      outline: none;
+    }
+    .search:focus { border-color: var(--neon); }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 18px;
+    }
+    .card {
+      position: relative;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px;
+      backdrop-filter: blur(14px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+    }
+    .card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(0, 255, 157, 0.55);
+      box-shadow: var(--glow);
+    }
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .card h3 { font-size: 1.22rem; font-weight: 700; }
+    .tag {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.72rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(0, 212, 255, 0.12);
+      color: var(--cyan);
+      border: 1px solid rgba(0, 212, 255, 0.28);
+      white-space: nowrap;
+    }
+    .tag-new {
+      background: rgba(0, 255, 157, 0.14);
+      color: var(--neon);
+      border-color: rgba(0, 255, 157, 0.35);
+    }
+    .card p {
+      color: var(--muted);
+      font-size: 0.9rem;
+      line-height: 1.5;
+      margin-bottom: 14px;
+    }
+    .code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.76rem;
+      color: #b7ffdf;
+      background: var(--surface-strong);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 12px;
+      overflow-x: auto;
+      white-space: nowrap;
+      margin-bottom: 14px;
+      user-select: all;
+      -webkit-user-select: all;
+    }
+    .card-actions {
+      display: flex;
+      gap: 10px;
+    }
+    .card-actions .btn {
+      padding: 10px 14px;
+      font-size: 0.85rem;
+      flex: 1;
+    }
+    .card-actions .btn-ghost {
+      flex: 0 0 auto;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(90px);
+      background: #0b1812;
+      color: var(--neon);
+      border: 1px solid rgba(0, 255, 157, 0.45);
+      padding: 11px 18px;
+      border-radius: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.84rem;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+      opacity: 0;
+      transition: transform 0.25s ease, opacity 0.25s ease;
+      z-index: 60;
+      max-width: 90vw;
+      text-align: center;
+    }
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    footer {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 28px 20px 44px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+    @media (max-width: 640px) {
+      .nav-links { display: none; }
+      .stats { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-grid"></div>
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+
+  <nav>
+    <div class="nav-inner">
+      <div class="brand"><span class="brand-dot"></span> ROCKYLAB // ROBLOX</div>
+      <div class="nav-links">
+        <a href="#catalog">Scripts</a>
+        <a href="https://github.com/fall-debug" target="_blank" rel="noreferrer">GitHub</a>
+      </div>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="pill">⚡ OFFICIAL ROBLOX HUB • MOBILE &amp; PC EXECUTOR READY</div>
+    <h1>Next-Gen <span class="grad-text">Roblox Script</span> Hub</h1>
+    <p>Katalog resmi skrip Roblox Lua garapan <strong>fall-debug</strong>. Salin loadstring sekali klik dan langsung jalankan di executor favoritmu.</p>
+    <div class="hero-cta">
+      <a class="btn btn-primary" href="#catalog">Jelajahi Script</a>
+      <a class="btn btn-ghost" href="https://github.com/fall-debug/Packrocky" target="_blank" rel="noreferrer">Repo Rocky Mod Pack</a>
+    </div>
+    <div class="stats">
+      <div class="stat"><strong>8</strong><span>Roblox Scripts</span></div>
+      <div class="stat"><strong>100% Lua</strong><span>Universal Support</span></div>
+      <div class="stat"><strong>1-Click</strong><span>Copy Loadstring</span></div>
+    </div>
+  </header>
+
+  <main id="catalog">
+    <div class="toolbar">
+      <div class="tabs" role="tablist">
+        <button class="tab active" data-cat="all" onclick="setCategory('all', this)">Semua</button>
+        <button class="tab" data-cat="hub" onclick="setCategory('hub', this)">All-in-One Hub</button>
+        <button class="tab" data-cat="protect" onclick="setCategory('protect', this)">Anti-Exploit</button>
+        <button class="tab" data-cat="visual" onclick="setCategory('visual', this)">FPS &amp; Shader</button>
+        <button class="tab" data-cat="utility" onclick="setCategory('utility', this)">Control &amp; Utility</button>
+      </div>
+      <input id="q" class="search" type="search" placeholder="Cari Rocky, FPS V2, Shader, Shiftlock, PP7..." oninput="renderFilter()" />
+    </div>
+
+    <div class="grid" id="grid">
+      <article class="card" data-cat="hub">
+        <div>
+          <div class="card-top">
+            <h3>Rocky Mod Pack v2</h3>
+            <span class="tag">ALL-IN-ONE</span>
+          </div>
+          <p>Hub multi-tab lengkap: Aerock Protector, PP7 / Ghost Protect, Commandrocky, Aero Fly, Coral FPS Booster, &amp; Blacklist Player.</p>
+          <div class="code" id="c1">loadstring(game:HttpGet("https://raw.githubusercontent.com/fall-debug/Packrocky/main/RockyModPack-v2.lua"))()</div>
+        </div>
+        <div class="card-actions">
+          <button class="btn btn-primary" onclick="copyLoadstring('c1')">Copy Loadstring</button>
+          <a class="btn btn-ghost" href="https://github.com/fall-debug/Packrocky" target="_blank" rel="noreferrer">Repo</a>
+        </div>
+      </article>
+
+      <article class="card" data-cat="visual">
+        <div>
+          <div class="card-top">
+            <h3>FPS V2 // #CASPERLAB</h3>
+            <span class="tag tag-new">FPS V2</span>
+          </div>
+          <p>Booster FPS generasi kedua dengan kontrol toggle &amp; mode ekstrem untuk memangkas lag dan bayangan berat di perangkat kentang.</p>
+          <div class="code" id="c2">loadstring(game:HttpGet("https://raw.githubusercontent.com/fall-debug/FPSV2/main/FPSV2.lua"))()</div>
+        </div>
+        <div class="card-actions">
+          <button class="btn btn-primary" onclick="copyLoadstring('c2')">Copy Loadstring</button>
+          <a class="btn btn-ghost" href="https://github.com/fall-debug" target="_blank" rel="noreferrer">GitHub</a>
+        </div>
+      </article>
+
+      <article class="card" data-cat="visual">
+        <div>
+          <div class="card-top">
+            <h3>Shader Pack</h3>
+            <span class="tag tag-new">SHADER</span>
+          </div>
+          <p>Preset pencahayaan, kontras atmosfer, dan efek visual sinematik biar tampilan game Roblox jauh lebih realistis.</p>
+          <div class="code" id="c3">loadstring(game:HttpGet("https://raw.githubusercontent.com/fall-debug/Shader/main/Shader.lua"))()</div>
+        </div>
+        <div class="card-actions">
+          <button class="btn btn-primary" onclick="copyLoadstring('c3')">Copy Loadstring</button>
+          <a class="btn btn-ghost" href="https://github.com/fall-debug" target="_blank" rel="noreferrer">GitHub</a>
+        </div>
+      </article>
+
+      <article class="card" data-cat="utility">
+        <div>
+          <div class="card-top">
+            <h3>SL (Shiftlock Custom)</h3>
+            <span class="tag tag-new">SHIFTLOCK</span>
+          </div>
+          <p>Tombol Shiftlock mengambang (draggable) lengkap dengan crosshair tengah layar untuk memudahkan aim &amp; gerakan di mobile.</p>
+          <div class="code" id="c4">loadstring(game:HttpGet("https://raw.githubusercontent.com/fall-debug/Shiftlock/main/Shiftlock.lua"))()</div>
+        </div>
+        <div class="card-actions">
+          <button class="btn btn-primary" onclick="copyLoadstring('c4')">Copy Loadstring</button>
+          <a class="btn btn-ghost" href="https://github.com/fall-debug" target="_blank" rel="noreferrer">GitHub</a>
+        </div>
+      </article>
+
+      <article class="card" data-cat="protect">
+        <div>
+          <div class="card-top">
+            <h3>Project Protect7 (PP7)</h3>
+            <span class="tag">ANTI-EXPLOIT</span>
+          </div>
+          <p>Proteksi karakter dan mitigasi gangguan scripter iseng di server dengan jejak memori yang ringan.</p>
+          <div class="code" id="c5">loadstring(game:HttpGet("https://raw.githubusercontent.com/fall-debug/PP7PROTECT/main/PP7.lua"))()</div>
+        </div>
+        <div class="card-actions">
+          <button class="btn btn-primary" onclick="copyLoadstring('c5')">Copy Loadstring</button>
+          <a class="btn btn-ghost" href="https://github.com/fall-debug/PP7PROTECT" target="_blank" rel="noreferrer">Repo</a>
+        </div>
+      </article>
+
+      <article class="card" data-cat="protect">
+        <div>
+          <div class="card-top">
+            <h3>Aerock Protector</h3>
+            <span class="tag">SHIELD</span>
+          </div>
+          <p>Modul pertahanan dasar &amp; stabilitas eksekusi untuk menjaga karakter tetap aman saat bermain.</p>
+          <div class="code" id="c6">loadstring(game:HttpGet("https://raw.githubusercontent.com/fall-debug/Aerockprotector/main/Aerock.lua"))()</div>
+        </div>
+        <div class="card-actions">
+          <button class="btn btn-primary" onclick="copyLoadstring('c6')">Copy Loadstring</button>
+          <a class="btn btn-ghost" href="https://github.com/fall-debug/Aerockprotector" target="_blank" rel="noreferrer">Repo</a>
+        </div>
+      </article>
+
+      <article class="card" data-cat="visual">
+        <div>
+          <div class="card-top">
+            <h3>Coral FPS Booster</h3>
+            <span class="tag">OPTIMIZER</span>
+          </div>
+          <p>Pangkas efek berat agar frame rate tetap stabil di perangkat mobile kelas menengah ke bawah.</p>
+          <div class="code" id="c7">loadstring(game:HttpGet("https://raw.githubusercontent.com/fall-debug/CoralProtect/main/CoralFPS.lua"))()</div>
+        </div>
+        <div class="card-actions">
+          <button class="btn btn-primary" onclick="copyLoadstring('c7')">Copy Loadstring</button>
+          <a class="btn btn-ghost" href="https://github.com/fall-debug/CoralProtect" target="_blank" rel="noreferrer">Repo</a>
+        </div>
+      </article>
+
+      <article class="card" data-cat="utility">
+        <div>
+          <div class="card-top">
+            <h3>Blacklist Player Menu</h3>
+            <span class="tag">UTILITY</span>
+          </div>
+          <p>Kelola daftar pemain target dan pantau status mereka langsung dari menu dalam server.</p>
+          <div class="code" id="c8">loadstring(game:HttpGet("https://raw.githubusercontent.com/fall-debug/Blacklistplayer/main/Blacklist.lua"))()</div>
+        </div>
+        <div class="card-actions">
+          <button class="btn btn-primary" onclick="copyLoadstring('c8')">Copy Loadstring</button>
+          <a class="btn btn-ghost" href="https://github.com/fall-debug/Blacklistplayer" target="_blank" rel="noreferrer">Repo</a>
+        </div>
+      </article>
+    </div>
+  </main>
+
+  <footer>
+    <span>© 2026 fall-debug • ROCKYLAB</span>
+    <span>Hosted on GitHub Pages</span>
+  </footer>
+
+  <div class="toast" id="toast">Loadstring disalin ke clipboard</div>
+
+  <script>
+    let activeCat = 'all';
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(window.__t);
+      window.__t = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-9999px';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      ta.setSelectionRange(0, ta.value.length);
+      let ok = false;
+      try {
+        ok = document.execCommand('copy');
+      } catch (e) {
+        ok = false;
+      }
+      document.body.removeChild(ta);
+      return ok;
+    }
+
+    function selectCodeElement(el) {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      const sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+    }
+
+    async function copyLoadstring(id) {
+      const el = document.getElementById(id);
+      const txt = el.innerText.trim();
+
+      if (navigator.clipboard && window.isSecureContext) {
+        try {
+          await navigator.clipboard.writeText(txt);
+          showToast('✓ Tersalin: ' + txt.slice(0, 38) + (txt.length > 38 ? '...' : ''));
+          return;
+        } catch (err) {}
+      }
+
+      if (fallbackCopy(txt)) {
+        showToast('✓ Tersalin: ' + txt.slice(0, 38) + (txt.length > 38 ? '...' : ''));
+      } else {
+        selectCodeElement(el);
+        showToast('Teks sudah diblok — tekan Salin / Copy');
+      }
+    }
+
+    function setCategory(cat, btn) {
+      activeCat = cat;
+      document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderFilter();
+    }
+
+    function renderFilter() {
+      const q = document.getElementById('q').value.trim().toLowerCase();
+      document.querySelectorAll('#grid .card').forEach(card => {
+        const matchCat = activeCat === 'all' || card.dataset.cat === activeCat;
+        const matchText = !q || card.innerText.toLowerCase().includes(q);
+        card.style.display = (matchCat && matchText) ? '' : 'none';
+      });
+    }
+  </script>
+</body>
+</html>
