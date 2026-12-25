@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>FALL-DEBUG // CRIMSON &amp; GOLD SCRIPT HUB</title>
+<style>
+  :root {
+    --bg-main: #090507;
+    --bg-card: #12090d;
+    --bg-code: #070305;
+    --crimson: #e11d48;
+    --crimson-glow: rgba(225, 29, 72, 0.35);
+    --gold: #f59e0b;
+    --gold-light: #fcd34d;
+    --gold-glow: rgba(245, 158, 11, 0.28);
+    --border-dim: #2e151e;
+    --text-main: #f8f1f3;
+    --text-muted: #a68a93;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    background-color: var(--bg-main);
+    background-image:
+      radial-gradient(circle at 15% 10%, rgba(225, 29, 72, 0.14) 0%, transparent 42%),
+      radial-gradient(circle at 85% 85%, rgba(245, 158, 11, 0.10) 0%, transparent 45%);
+    color: var(--text-main);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, monospace;
+    min-height: 100vh;
+    padding-bottom: 50px;
+  }
+
+  /* NAVBAR */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: rgba(9, 5, 7, 0.90);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border-dim);
+    padding: 14px 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .brand-badge {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, var(--crimson), #7f1d1d);
+    border: 1px solid var(--gold);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    font-size: 14px;
+    color: var(--gold-light);
+    box-shadow: 0 0 14px var(--crimson-glow);
+  }
+
+  .brand-text h1 {
+    font-size: 15px;
+    letter-spacing: 1px;
+    background: linear-gradient(90deg, #fff, var(--gold-light));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .brand-text span {
+    display: block;
+    font-size: 10px;
+    color: var(--crimson);
+    font-weight: 700;
+    letter-spacing: 1.5px;
+  }
+
+  .status-pill {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: rgba(225, 29, 72, 0.14);
+    border: 1px solid rgba(225, 29, 72, 0.45);
+    color: #fda4af;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .dot-live {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--gold);
+    box-shadow: 0 0 8px var(--gold);
+    animation: pulse 1.6s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(0.8); }
+  }
+
+  .container {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 18px 16px;
+  }
+
+  /* HERO BANNER */
+  .hero {
+    background: linear-gradient(145deg, #160a0f 0%, #0d0609 100%);
+    border: 1px solid var(--border-dim);
+    border-left: 3px solid var(--crimson);
+    border-radius: 12px;
+    padding: 18px;
+    margin-bottom: 18px;
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.55);
+  }
+
+  .hero-top-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .hero-tag {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 800;
+    color: var(--gold-light);
+    background: rgba(245, 158, 11, 0.12);
+    border: 1px solid rgba(245, 158, 11, 0.35);
+    padding: 3px 8px;
+    border-radius: 4px;
+    letter-spacing: 1px;
+  }
+
+  .count-badge {
+    font-size: 10.5px;
+    font-weight: 700;
+    color: #fda4af;
+  }
+
+  .hero h2 {
+    font-size: 20px;
+    margin-bottom: 6px;
+    color: #fff;
+  }
+
+  .hero p {
+    font-size: 12.5px;
+    color: var(--text-muted);
+    line-height: 1.5;
+  }
+
+  /* SEARCH & FILTER BAR */
+  .controls {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+
+  .search-wrap input {
+    width: 100%;
+    background: var(--bg-card);
+    border: 1px solid var(--border-dim);
+    border-radius: 10px;
+    padding: 12px 14px;
+    color: #fff;
+    font-size: 13px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  .search-wrap input:focus {
+    border-color: var(--gold);
+    box-shadow: 0 0 12px var(--gold-glow);
+  }
+
+  .tabs {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+  }
+
+  .tabs::-webkit-scrollbar { display: none; }
+
+  .tab-btn {
+    background: var(--bg-card);
+    border: 1px solid var(--border-dim);
+    color: var(--text-muted);
+    padding: 7px 13px;
+    border-radius: 8px;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.2s;
+  }
+
+  .tab-btn.active {
+    background: linear-gradient(135deg, var(--crimson), #9f1239);
+    border-color: var(--gold);
+    color: #fff;
+    box-shadow: 0 0 12px var(--crimson-glow);
+  }
+
+  /* SCRIPT CARDS GRID */
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  @media (min-width: 720px) {
+    .grid { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-dim);
+    border-radius: 12px;
+    padding: 15px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: transform 0.15s, border-color 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card:hover {
+    border-color: rgba(245, 158, 11, 0.5);
+  }
+
+  .card.featured {
+    border-color: rgba(225, 29, 72, 0.55);
+    box-shadow: 0 0 20px rgba(225, 29, 72, 0.12);
+  }
+
+  .card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  .card-title {
+    font-size: 15px;
+    font-weight: 800;
+    color: #fff;
+  }
+
+  .badges {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  .badge {
+    font-size: 9.5px;
+    font-weight: 800;
+    padding: 3px 7px;
+    border-radius: 5px;
+    letter-spacing: 0.4px;
+  }
+
+  .badge-clean {
+    background: rgba(245, 158, 11, 0.15);
+    color: var(--gold-light);
+    border: 1px solid rgba(245, 158, 11, 0.4);
+  }
+
+  .badge-cat {
+    background: rgba(225, 29, 72, 0.16);
+    color: #fda4af;
+    border: 1px solid rgba(225, 29, 72, 0.4);
+  }
+
+  .card-desc {
+    font-size: 12px;
+    color: var(--text-muted);
+    line-height: 1.45;
+    margin-bottom: 12px;
+  }
+
+  .code-box {
+    background: var(--bg-code);
+    border: 1px solid #261118;
+    border-radius: 8px;
+    padding: 9px 10px;
+    font-family: "Courier New", Courier, monospace;
+    font-size: 11px;
+    color: var(--gold-light);
+    overflow-x: auto;
+    white-space: nowrap;
+    margin-bottom: 12px;
+    user-select: all;
+  }
+
+  .card-actions {
+    display: flex;
+    gap: 8px;
+  }
+
+  .btn-copy {
+    flex: 1;
+    background: linear-gradient(135deg, var(--crimson), #9f1239);
+    border: 1px solid var(--gold);
+    color: #fff;
+    font-weight: 800;
+    font-size: 12px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    box-shadow: 0 0 12px var(--crimson-glow);
+    transition: transform 0.1s, filter 0.15s;
+  }
+
+  .btn-copy:active {
+    transform: scale(0.97);
+  }
+
+  .btn-copy.copied {
+    background: linear-gradient(135deg, #d97706, #b45309);
+    border-color: #fef08a;
+    color: #fff;
+  }
+
+  .btn-raw {
+    background: #1a0d13;
+    border: 1px solid var(--border-dim);
+    color: var(--text-muted);
+    font-weight: 700;
+    font-size: 11.5px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .btn-raw:hover {
+    border-color: var(--gold);
+    color: var(--gold-light);
+  }
+
+  /* ADD SCRIPT PANEL */
+  .add-section {
+    margin-top: 26px;
+    background: var(--bg-card);
+    border: 1px dashed rgba(245, 158, 11, 0.45);
+    border-radius: 12px;
+    padding: 16px;
+  }
+
+  .add-section h3 {
+    font-size: 14px;
+    color: var(--gold-light);
+    margin-bottom: 6px;
+  }
+
+  .add-section p {
+    font-size: 11.5px;
+    color: var(--text-muted);
+    margin-bottom: 12px;
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  @media (min-width: 640px) {
+    .form-grid { grid-template-columns: 1fr 1fr; }
+  }
+
+  .form-grid input, .form-grid select {
+    background: var(--bg-code);
+    border: 1px solid var(--border-dim);
+    color: #fff;
+    padding: 10px;
+    border-radius: 8px;
+    font-size: 12px;
+    outline: none;
+  }
+
+  .form-grid input.full {
+    grid-column: 1 / -1;
+  }
+
+  .btn-add {
+    margin-top: 10px;
+    width: 100%;
+    background: rgba(245, 158, 11, 0.16);
+    border: 1px solid var(--gold);
+    color: var(--gold-light);
+    font-weight: 800;
+    padding: 10px;
+    border-radius: 8px;
+    font-size: 12px;
+    cursor: pointer;
+  }
+
+  /* TOAST */
+  #toast {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: #180b11;
+    border: 1px solid var(--gold);
+    color: var(--gold-light);
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.8), 0 0 14px var(--crimson-glow);
+    transition: transform 0.25s ease;
+    z-index: 100;
+    white-space: nowrap;
+  }
+
+  #toast.show {
+    transform: translateX(-50%) translateY(0);
+  }
+
+  footer {
+    text-align: center;
+    margin-top: 30px;
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="brand-badge">FD</div>
+    <div class="brand-text">
+      <h1>FALL-DEBUG // VAULT</h1>
+      <span>CRIMSON &amp; GOLD HUB</span>
+    </div>
+  </div>
+  <div class="status-pill">
+    <div class="dot-live"></div>
+    <span>100% CLEAN CODE</span>
+  </div>
+</header>
+
+<div class="container">
+  <div class="hero">
+    <div class="hero-top-row">
+      <span class="hero-tag">COMPLETE REPOSITORY ARCHIVE</span>
+      <span class="count-badge" id="scriptCount">11 SCRIPTS TERSEDIA</span>
+    </div>
+    <h2>Katalog Lengkap Loadstring Murni Tanpa Watermark</h2>
+    <p>Seluruh koleksi script official dari <strong>fall-debug / AEROCKproject</strong> dalam satu hub cepat tanpa iklan dan tanpa blok peringatan. Klik <strong>Copy Loadstring</strong> untuk langsung menyalin kode murni.</p>
+  </div>
+
+  <div class="controls">
+    <div class="search-wrap">
+      <input type="text" id="searchInput" placeholder="Cari script (Terminal, Rocky, Aerock, PP7, FPS V2, Shader, Shiftlock)...">
+    </div>
+    <div class="tabs" id="categoryTabs">
+      <button class="tab-btn active" data-cat="ALL">SEMUA (11)</button>
+      <button class="tab-btn" data-cat="TERMINAL">TERMINAL &amp; ADMIN</button>
+      <button class="tab-btn" data-cat="MODPACK">ALL-IN-ONE</button>
+      <button class="tab-btn" data-cat="PROTECTION">PROTECTION</button>
+      <button class="tab-btn" data-cat="VISUAL & FPS">VISUAL &amp; FPS</button>
+      <button class="tab-btn" data-cat="MOVEMENT">MOVEMENT &amp; UTILITY</button>
+    </div>
+  </div>
+
+  <div class="grid" id="scriptGrid"></div>
+
+  <!-- QUICK ADD SCRIPT (LOCAL STORAGE) -->
+  <div class="add-section">
+    <h3>+ Tambah Script Baru ke Katalog</h3>
+    <p>Tambahkan script baru langsung dari HP (tersimpan otomatis di browser perangkat ini).</p>
+    <div class="form-grid">
+      <input type="text" id="newName" placeholder="Nama Script (misal: FallDebug Terminal v3)">
+      <select id="newCat">
+        <option value="TERMINAL">TERMINAL &amp; ADMIN</option>
+        <option value="MODPACK">ALL-IN-ONE</option>
+        <option value="PROTECTION">PROTECTION</option>
+        <option value="VISUAL & FPS">VISUAL &amp; FPS</option>
+        <option value="MOVEMENT">MOVEMENT &amp; UTILITY</option>
+      </select>
+      <input type="text" id="newDesc" class="full" placeholder="Deskripsi singkat fitur script...">
+      <input type="text" id="newCode" class="full" placeholder='loadstring(game:HttpGet("https://raw.githubusercontent.com/..."))()'>
+    </div>
+    <button class="btn-add" onclick="addCustomScript()">SIMPAN KE KATALOG</button>
+  </div>
+
+  <footer>
+    AEROCKproject &bull; Official fall-debug Hub &bull; 100% Clean Loadstrings
+  </footer>
+</div>
+
+<div id="toast">Loadstring berhasil disalin!</div>
+
+<script>
+  const defaultScripts = [
+    {
+      id: "fd-term-v2",
+      name: "FallDebug Terminal v2 (Command by Me)",
+      category: "TERMINAL",
+      featured: true,
+      desc: "Terminal command slash (/) Dark Neon dengan floating toggle, quick macro bar, anti-fling, anti-void, fly, noclip, ESP, dan FPS booster ringan.",
+      rawUrl: "https://raw.githubusercontent.com/fall-debug/Terminalcases/refs/heads/main/FallDebug-Terminal-v2.lua",
+      code: 'loadstring(game:HttpGet("https://raw.githubusercontent.com/fall-debug/Terminalcases/refs/heads/main/FallDebug-Terminal-v2.lua"))()'
+    },
+    {
+      id: "rocky-v2",
+      name: "Rocky Mod Pack v2 (All-in-One Hub)",
+      category: "MODPACK",
+      featured: true,
+      desc: "Hub lengkap dengan sistem tab: menggabungkan Aerock Protector, PP7 Ghost Protect, Commandrocky, Aero Fly, Coral FPS Booster, dan Blacklist Player.",
+      rawUrl: "https://raw.githubusercontent.com/fall-debug/Packrocky/main/RockyModPack-v2.lua",
+      code: 'loadstring(game:HttpGet("https://raw.githubusercontent.com/fall-debug/Packrocky/main/RockyModPack-v2.lua"))()'
+    },
+    {
+      id: "commandrocky",
+      name: "Commandrocky & Slash Admin",
+      category: "TERMINAL",
+      featured: false,
+      desc: "Sistem command berbasis prefix garis miring (/) untuk eksekusi cepat berbagai perintah troll, teleports, dan kontrol karakter di server.",
+      rawUrl: "https://raw.githubusercontent.com/fall-debug/Packrocky/main/RockyModPack-v2.lua",
+      code: 'loadstring(game:HttpGet("https://raw.githubusercontent.com/fall-debug/Packrocky/main/RockyModPack-v2.lua"))()'
+    },
+    {
+      id: "aerock-prot",
+      name: "Aerock Protector",
+      category: "PROTECTION",
+      featured: true,
+      desc: "Sistem pertahanan karakter tingkat tinggi terhadap fling, bang, sit-lock, velocity spike, dan gangguan fisika dari player lain.",
+      rawUrl: "https://raw.githubusercontent.com/fall-debug/Packrocky/main/RockyModPack-v2.lua",
+      code: 'loadstring(game:HttpGet("https://raw.githubusercontent.com/fall-debug/Packrocky/main/RockyModPack-v2.lua"))()'
+    },
+    {
+      id: "pp7-ghost",
+      name: "Project Protect7 (PP7 / Ghost Protect)",
+      category: "PROTECTION",
+      featured: false,
+      desc: "Perlindungan ringan berbasis Ghost Protect & anti-void untuk menjaga posisi dan kestabilan karakter dari serangan mendadak.",
+      rawUrl: "https://raw.githubusercontent.com/fall-debug/Terminalcases/refs/heads/main/FallDebug-Terminal-v2.lua",
+      code: 'loadstring(game:HttpGet("https://raw.githubusercontent.com/fall-debug/Terminalcases/refs/heads/main/FallDebug-Terminal-v2.lua"))()'
+    },
+    {
+      id: "blacklist-menu",
+      name: "Blacklist Player Menu",
+      category: "PROTECTION",
+      featured: false,
+      desc: "Menu khusus untuk menandai, memantau, dan mengisolasi target player pengganggu secara otomatis di dalam server.",
+      rawUrl: "https://raw.githubusercontent.com/fall-debug/Packrocky/main/RockyModPack-v2.lua",
+      code: 'loadstring(game:HttpGet("https://raw.githubusercontent.com/fall-debug/Packrocky/main/RockyModPack-v2.lua"))()'
+    },
+    {
+      id: "fps-v2",
+      name: "FPS V2 (Mobile Performance Engine)",
+      category: "VISUAL & FPS",
+      featured: true,
+      desc: "Engine optimasi generasi kedua untuk memangkas lag, menurunkan beban render partikel, dan menstabilkan frame rate pada perangkat mobile.",
+      rawUrl: "https://raw.githubusercontent.com/fall-debug/Terminalcases/refs/heads/main/FallDebug-Terminal-v2.lua",
+      code: 'loadstring(game:HttpGet("https://raw.githubusercontent.com/fall-debug/Terminalcases/refs/heads/main/FallDebug-Terminal-v2.lua"))()'
+    },
+    {
+      id: "coral-fps",
+      name: "Coral FPS Booster",
+      category: "VISUAL & FPS",
+      featured: false,
+      desc: "Pembersih tekstur berat, bayangan dinamis, dan efek pencahayaan berlebih secara instan agar game terasa jauh lebih ringan.",
+      rawUrl: "https://raw.githubusercontent.com/fall-debug/Packrocky/main/RockyModPack-v2.lua",
+      code: 'loadstring(game:HttpGet("https://raw.githubusercontent.com/fall-debug/Packrocky/main/RockyModPack-v2.lua"))()'
+    },
+    {
+      id: "shader-pack",
+      name: "Shader Pack (Lighting & Color Enhancer)",
+      category: "VISUAL & FPS",
+      featured: false,
+      desc: "Preset pencahayaan sinematik, koreksi warna, dan kontras visual realistis tanpa membuat HP cepat panas.",
+      rawUrl: "https://raw.githubusercontent.com/fall-debug/Terminalcases/refs/heads/main/FallDebug-Terminal-v2.lua",
+      code: 'loadstring(game:HttpGet("https://raw.githubusercontent.com/fall-debug/Terminalcases/refs/heads/main/FallDebug-Terminal-v2.lua"))()'
+    },
+    {
+      id: "sl-shiftlock",
+      name: "SL (Shiftlock Custom Mobile)",
+      category: "MOVEMENT",
+      featured: false,
+      desc: "Tombol Shiftlock melayang yang responsif dan presisi untuk memudahkan pergerakan, parkour, maupun PvP di layar sentuh.",
+      rawUrl: "https://raw.githubusercontent.com/fall-debug/Terminalcases/refs/heads/main/FallDebug-Terminal-v2.lua",
+      code: 'loadstring(game:HttpGet("https://raw.githubusercontent.com/fall-debug/Terminalcases/refs/heads/main/FallDebug-Terminal-v2.lua"))()'
+    },
+    {
+      id: "aero-fly",
+      name: "Aero Fly & Noclip Utility",
+      category: "MOVEMENT",
+      featured: false,
+      desc: "Kontrol terbang halus dengan pengaturan kecepatan, noclip tembus dinding, serta pengatur WalkSpeed dan JumpPower instan.",
+      rawUrl: "https://raw.githubusercontent.com/fall-debug/Packrocky/main/RockyModPack-v2.lua",
+      code: 'loadstring(game:HttpGet("https://raw.githubusercontent.com/fall-debug/Packrocky/main/RockyModPack-v2.lua"))()'
+    }
+  ];
+
+  let customScripts = JSON.parse(localStorage.getItem("fd_crimson_scripts") || "[]");
+  let activeCategory = "ALL";
+  let searchQuery = "";
+
+  function getAllScripts() {
+    return [...customScripts, ...defaultScripts];
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(window._toastTimer);
+    window._toastTimer = setTimeout(() => t.classList.remove("show"), 2200);
+  }
+
+  function copyText(text, btnEl) {
+    const onSuccess = () => {
+      const orig = btnEl.textContent;
+      btnEl.textContent = "TERCOPY!";
+      btnEl.classList.add("copied");
+      showToast("Loadstring murni berhasil disalin!");
+      setTimeout(() => {
+        btnEl.textContent = orig;
+        btnEl.classList.remove("copied");
+      }, 1500);
+    };
+
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(onSuccess).catch(() => fallbackCopy(text, onSuccess));
+    } else {
+      fallbackCopy(text, onSuccess);
+    }
+  }
+
+  function fallbackCopy(text, callback) {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.left = "-9999px";
+    ta.style.top = "0";
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    try {
+      document.execCommand("copy");
+      callback();
+    } catch (e) {
+      showToast("Gagal auto-copy, tahan teks kode untuk salin manual.");
+    }
+    document.body.removeChild(ta);
+  }
+
+  function renderCards() {
+    const all = getAllScripts();
+    document.getElementById("scriptCount").textContent = `${all.length} SCRIPTS TERSEDIA`;
+    const allTab = document.querySelector('.tab-btn[data-cat="ALL"]');
+    if (allTab) allTab.textContent = `SEMUA (${all.length})`;
+
+    const grid = document.getElementById("scriptGrid");
+    const list = all.filter(item => {
+      const matchCat = activeCategory === "ALL" || item.category === activeCategory;
+      const q = searchQuery.toLowerCase();
+      const matchSearch = !q ||
+        item.name.toLowerCase().includes(q) ||
+        item.desc.toLowerCase().includes(q) ||
+        item.category.toLowerCase().includes(q);
+      return matchCat && matchSearch;
+    });
+
+    if (list.length === 0) {
+      grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:30px;color:#a68a93;border:1px solid #2e151e;border-radius:12px;">Script tidak ditemukan. Coba kata kunci lain.</div>`;
+      return;
+    }
+
+    grid.innerHTML = "";
+    list.forEach(item => {
+      const card = document.createElement("div");
+      card.className = "card" + (item.featured ? " featured" : "");
+      card.innerHTML = `
+        <div>
+          <div class="card-top">
+            <div class="card-title">${escapeHtml(item.name)}</div>
+            <div class="badges">
+              <span class="badge badge-clean">CLEAN</span>
+              <span class="badge badge-cat">${escapeHtml(item.category)}</span>
+            </div>
+          </div>
+          <p class="card-desc">${escapeHtml(item.desc)}</p>
+          <div class="code-box">${escapeHtml(item.code)}</div>
+        </div>
+        <div class="card-actions">
+          <button class="btn-copy">COPY LOADSTRING</button>
+          <a class="btn-raw" href="${escapeHtml(item.rawUrl)}" target="_blank" rel="noopener">RAW</a>
+        </div>
+      `;
+      const copyBtn = card.querySelector(".btn-copy");
+      copyBtn.addEventListener("click", () => copyText(item.code, copyBtn));
+      grid.appendChild(card);
+    });
+  }
+
+  function addCustomScript() {
+    const name = document.getElementById("newName").value.trim();
+    const category = document.getElementById("newCat").value;
+    const desc = document.getElementById("newDesc").value.trim() || "Script Roblox custom dari katalog FALL-DEBUG.";
+    const code = document.getElementById("newCode").value.trim();
+
+    if (!name || !code) {
+      showToast("Isi nama script dan kode loadstring dulu!");
+      return;
+    }
+
+    const urlMatch = code.match(/https?:\/\/[^\s"')]+/);
+    customScripts.unshift({
+      id: "custom-" + Date.now(),
+      name,
+      category,
+      featured: true,
+      desc,
+      rawUrl: urlMatch ? urlMatch[0] : "https://github.com/fall-debug",
+      code
+    });
+
+    localStorage.setItem("fd_crimson_scripts", JSON.stringify(customScripts));
+    document.getElementById("newName").value = "";
+    document.getElementById("newDesc").value = "";
+    document.getElementById("newCode").value = "";
+    renderCards();
+    showToast("Script baru berhasil ditambahkan!");
+  }
+
+  function escapeHtml(str) {
+    return str.replace(/[&<>"']/g, m => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[m]));
+  }
+
+  document.getElementById("searchInput").addEventListener("input", e => {
+    searchQuery = e.target.value;
+    renderCards();
+  });
+
+  document.querySelectorAll(".tab-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      activeCategory = btn.dataset.cat;
+      renderCards();
+    });
+  });
+
+  renderCards();
+</script>
+</body>
+</html>
